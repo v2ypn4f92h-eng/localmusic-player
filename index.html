@@ -172,6 +172,44 @@ function baseName(name){
  return name.split('/').pop().replace(/\.[^.]+$/,'').trim().toLowerCase();
 }
 
+/* 自动识别歌词编码 */
+async function readLrcText(file){
+ const buffer=await file.arrayBuffer();
+ const bytes=new Uint8Array(buffer);
+
+ // UTF-8 BOM
+ if(bytes.length>=3&&
+    bytes[0]===0xEF&&
+    bytes[1]===0xBB&&
+    bytes[2]===0xBF){
+  return new TextDecoder('utf-8').decode(bytes);
+ }
+
+ // UTF-16 LE
+ if(bytes.length>=2&&
+    bytes[0]===0xFF&&bytes[1]===0xFE){
+  return new TextDecoder('utf-16le').decode(bytes);
+ }
+
+ // UTF-16 BE
+ if(bytes.length>=2&&
+    bytes[0]===0xFE&&bytes[1]===0xFF){
+  return new TextDecoder('utf-16be').decode(bytes);
+ }
+
+ // 首先尝试严格 UTF-8 解码
+ try{
+  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ }catch(e){
+  // 如果失败，尝试 GB18030，兼容常见 GBK / GB2312
+  try{
+   return new TextDecoder('gb18030').decode(bytes);
+  }catch(e2){
+   return new TextDecoder('utf-8').decode(bytes);
+  }
+ }
+}
+
 function isAudio(file){
  return /\.(mp3|m4a|aac|wav|flac|ogg|opus)$/i.test(file.name);
 }
@@ -207,7 +245,7 @@ async function importFiles(files){
 
  for(const file of lrcFiles){
   const name=baseName(file.name);
-  const text=await file.text();
+  const text=await readLrcText(file);
 
   const song=songs.find(s=>s.name===name);
 
