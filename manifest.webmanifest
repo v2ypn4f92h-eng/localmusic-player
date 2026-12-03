@@ -1,0 +1,20 @@
+
+{
+  "name": "本地音乐播放器",
+  "short_name": "本地音乐",
+  "description": "支持本地音乐和LRC同步歌词的播放器",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
