@@ -7,60 +7,107 @@
 <meta name="theme-color" content="#10131c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>本地音乐播放器</title>
+<meta name="apple-touch-icon" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>虎牛音乐播放器</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px}
+body{
+ margin:0;background:#10131c;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ padding:20px;
+}
 h1{font-size:25px;margin:10px 0 5px}
 .sub,.small{color:#9299aa;font-size:13px}
-.panel{background:#1b2030;border-radius:18px;padding:17px;margin-top:17px}
-#cover{height:190px;border-radius:16px;background:linear-gradient(145deg,#5865a5,#171b2c);display:flex;align-items:center;justify-content:center;font-size:65px}
-#song{text-align:center;font-size:19px;margin:17px 0 5px;word-break:break-all}
+.panel{
+ background:#1b2030;border-radius:18px;
+ padding:17px;margin-top:17px;
+}
+#cover{
+ height:190px;border-radius:16px;
+ background:linear-gradient(145deg,#5865f2,#171b2c);
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;
+}
+#cover img{width:100%;height:100%;object-fit:cover}
+#song{
+ text-align:center;font-size:19px;
+ margin:17px 0 5px;word-break:break-all;
+}
 #artist{text-align:center;color:#9299aa;font-size:13px}
 audio{width:100%;margin-top:15px}
-button,.upload{border:0;border-radius:12px;padding:12px 14px;background:#5865f2;color:white;font-size:14px;display:inline-block;margin:5px 2px}
+button,.upload{
+ border:0;border-radius:12px;padding:12px 14px;
+ background:#5865f2;color:white;font-size:14px;
+ display:inline-block;margin:5px 2px;
+}
 button.secondary{background:#30394f}
 input[type=file]{display:none}
 .controls{text-align:center;margin-top:10px}
-#lyrics{height:230px;overflow:auto;text-align:center;margin-top:12px;color:#9299aa;line-height:2.3}
+#lyrics{
+ height:230px;overflow:auto;text-align:center;
+ margin-top:12px;color:#9299aa;line-height:2.3;
+}
 #lyrics p{margin:9px 0}
 #lyrics .active{color:#a6b2ff;font-size:19px;font-weight:bold}
-li{padding:10px 4px;border-bottom:1px solid #303548;color:#cbd0df;word-break:break-all}
+li{
+ padding:10px 4px;border-bottom:1px solid #303548;
+ color:#cbd0df;word-break:break-all;
+}
 li.active{color:#a6b2ff}
 #status{font-size:12px;color:#a6b2ff;margin-top:12px}
 </style>
 </head>
+
 <body>
 
-<h1>♫ 本地音乐</h1>
+<h1>🐯 🐮 虎牛音乐</h1>
 <div class="sub">私人音乐空间 · 整文件夹导入 · LRC同步歌词</div>
 
 <div class="panel">
- <div id="cover">♫</div>
+ <div id="cover">
+  <img src="./icon.png" alt="虎牛音乐图标">
+ </div>
+
  <div id="song">尚未选择歌曲</div>
  <div id="artist">请导入你的音乐文件夹</div>
+
  <audio id="audio" controls preload="metadata"></audio>
+
  <div class="controls">
   <button class="secondary" onclick="prev()">上一首</button>
+  <button class="secondary" onclick="togglePlay()">播放 / 暂停</button>
   <button class="secondary" onclick="next()">下一首</button>
+ </div>
+
+ <div class="controls">
   <button class="secondary" id="modeButton" onclick="toggleMode()">顺序播放</button>
  </div>
+
  <div class="controls">
-  <label class="upload">导入整个文件夹
+  <label class="upload">
+   导入整个文件夹
    <input id="folderInput" type="file" webkitdirectory directory multiple>
   </label>
-  <label class="upload">添加音乐
+
+  <label class="upload">
+   添加音乐
    <input id="musicInput" type="file" accept="audio/*" multiple>
   </label>
-  <label class="upload">添加歌词
+
+  <label class="upload">
+   添加歌词
    <input id="lrcInput" type="file" accept=".lrc,text/plain" multiple>
   </label>
  </div>
- <div id="status">等待导入</div>
+
+ <div id="status">等待导入音乐</div>
 </div>
 
 <div class="panel">
- <strong>正在播放 · 歌词</strong>
+ <strong>正在播放 · 同步歌词</strong>
  <div id="lyrics">导入歌曲和对应的 LRC 文件后，这里显示同步歌词</div>
 </div>
 
@@ -83,7 +130,7 @@ let mode=0;
 let db=null;
 let currentURL=null;
 
-const DB_NAME='LocalMusicLibrary';
+const DB_NAME='TigerCowMusic';
 const STORE='files';
 
 function status(s){
@@ -94,7 +141,9 @@ function openDB(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(DB_NAME,1);
   req.onupgradeneeded=()=>{
-   req.result.createObjectStore(STORE,{keyPath:'key'});
+   if(!req.result.objectStoreNames.contains(STORE)){
+    req.result.createObjectStore(STORE,{keyPath:'key'});
+   }
   };
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error);
@@ -123,8 +172,8 @@ function baseName(name){
  return name.split('/').pop().replace(/\.[^.]+$/,'').trim().toLowerCase();
 }
 
-function isAudio(f){
- return /\.(mp3|m4a|aac|wav|flac|ogg|opus)$/i.test(f.name);
+function isAudio(file){
+ return /\.(mp3|m4a|aac|wav|flac|ogg|opus)$/i.test(file.name);
 }
 
 async function importFiles(files){
@@ -139,22 +188,34 @@ async function importFiles(files){
 
  let added=0;
 
- for(const f of audioFiles){
-  const key='audio:'+f.name+'_'+f.size;
+ for(const file of audioFiles){
+  const key='audio:'+file.name+'_'+file.size;
+
   if(!songs.some(s=>s.key===key)){
-   songs.push({key,name:baseName(f.name),file:f,url:null,lrc:null});
+   songs.push({
+    key,
+    name:baseName(file.name),
+    file,
+    url:null,
+    lrc:null
+   });
    added++;
   }
-  try{await saveFile(key,f)}catch(e){}
+
+  try{await saveFile(key,file)}catch(e){}
  }
 
- for(const f of lrcFiles){
-  const name=baseName(f.name);
-  const text=await f.text();
+ for(const file of lrcFiles){
+  const name=baseName(file.name);
+  const text=await file.text();
+
   const song=songs.find(s=>s.name===name);
+
   if(song){
    song.lrc=text;
-   try{await saveFile('lrc:'+song.key,{text})}catch(e){}
+   try{
+    await saveFile('lrc:'+song.key,{text});
+   }catch(e){}
   }
  }
 
@@ -172,29 +233,38 @@ async function importFiles(files){
 function renderList(){
  const list=document.getElementById('playlist');
  list.innerHTML='';
- songs.forEach((s,i)=>{
+
+ songs.forEach((song,index)=>{
   const li=document.createElement('li');
-  li.textContent=(i===current?'▶ ':'')+s.name;
-  if(i===current)li.className='active';
-  li.onclick=()=>play(i);
+  li.textContent=(index===current?'▶ ':'')+song.name;
+
+  if(index===current)li.className='active';
+
+  li.onclick=()=>play(index);
   list.appendChild(li);
  });
+
  document.getElementById('count').textContent=songs.length+' 首歌曲';
 }
 
-function play(i){
+function play(index){
  if(!songs.length)return;
 
- current=(i+songs.length)%songs.length;
- const s=songs[current];
+ current=(index+songs.length)%songs.length;
+ const song=songs[current];
 
- if(currentURL)URL.revokeObjectURL(currentURL);
- currentURL=URL.createObjectURL(s.file);
- s.url=currentURL;
+ if(currentURL){
+  URL.revokeObjectURL(currentURL);
+ }
+
+ currentURL=URL.createObjectURL(song.file);
+ song.url=currentURL;
 
  audio.src=currentURL;
- document.getElementById('song').textContent=s.name;
- document.getElementById('artist').textContent='本地音乐';
+
+ document.getElementById('song').textContent=song.name;
+ document.getElementById('artist').textContent='虎牛音乐播放器';
+
  refreshCurrentLyrics();
  renderList();
  updateMediaSession();
@@ -207,62 +277,102 @@ function play(i){
  });
 }
 
+function togglePlay(){
+ if(!songs.length)return;
+
+ if(audio.paused){
+  audio.play().catch(()=>{});
+ }else{
+  audio.pause();
+ }
+}
+
 function refreshCurrentLyrics(){
- const s=songs[current];
+ const song=songs[current];
  lyricLines=[];
+
  const box=document.getElementById('lyrics');
 
- if(!s||!s.lrc){
+ if(!song||!song.lrc){
   box.textContent='这首歌曲暂时没有匹配到 LRC 歌词';
   return;
  }
 
- parseLyrics(s.lrc);
- box.innerHTML=lyricLines.map((l,i)=>
-  '<p id="ly'+i+'">'+escapeHTML(l.text)+'</p>'
+ parseLyrics(song.lrc);
+
+ box.innerHTML=lyricLines.map((line,index)=>
+  '<p id="ly'+index+'">'+escapeHTML(line.text)+'</p>'
  ).join('');
 }
 
 function parseLyrics(text){
  lyricLines=[];
- for(const line of text.split(/\r?\n/)){
-  const matches=[...line.matchAll(/\[(\d{2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
-  const content=line.replace(/\[(\d{2}):(\d{2})(?:[.:](\d{1,3}))?\]/g,'').trim();
 
-  for(const m of matches){
-   const fraction=(m[3]||'0').padEnd(3,'0');
-   const time=Number(m[1])*60+Number(m[2])+Number(fraction)/1000;
-   if(content)lyricLines.push({time,text:content});
+ for(const line of text.split(/\r?\n/)){
+  const matches=[
+   ...line.matchAll(/\[(\d{2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)
+  ];
+
+  const content=line.replace(
+   /\[(\d{2}):(\d{2})(?:[.:](\d{1,3}))?\]/g,''
+  ).trim();
+
+  for(const match of matches){
+   const fraction=(match[3]||'0').padEnd(3,'0');
+   const time=
+    Number(match[1])*60+
+    Number(match[2])+
+    Number(fraction)/1000;
+
+   if(content){
+    lyricLines.push({time,text:content});
+   }
   }
  }
+
  lyricLines.sort((a,b)=>a.time-b.time);
 }
 
-function escapeHTML(s){
- return s.replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#39;'
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
 }
 
 audio.ontimeupdate=()=>{
  let index=-1;
+
  for(let i=0;i<lyricLines.length;i++){
-  if(lyricLines[i].time<=audio.currentTime)index=i;
-  else break;
+  if(lyricLines[i].time<=audio.currentTime){
+   index=i;
+  }else{
+   break;
+  }
  }
 
- document.querySelectorAll('#lyrics p').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('#lyrics p').forEach(p=>{
+  p.classList.remove('active');
+ });
 
  if(index>=0){
   const p=document.getElementById('ly'+index);
+
   if(p){
    p.classList.add('active');
    p.scrollIntoView({block:'center',behavior:'smooth'});
   }
  }
 
- if('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && Number.isFinite(audio.duration) && audio.duration>0){
+ if(
+  'mediaSession' in navigator &&
+  'setPositionState' in navigator.mediaSession &&
+  Number.isFinite(audio.duration) &&
+  audio.duration>0
+ ){
   try{
    navigator.mediaSession.setPositionState({
     duration:audio.duration,
@@ -280,23 +390,36 @@ function prev(){
 
 function next(){
  if(!songs.length)return;
+
  if(mode===1){
   play(Math.floor(Math.random()*songs.length));
+ }else if(mode===2){
+  play((current+1)%songs.length);
  }else{
-  play(current+1);
+  if(current<songs.length-1)play(current+1);
  }
 }
 
 function toggleMode(){
  mode=(mode+1)%3;
- const names=['顺序播放','随机播放','列表循环'];
+
+ const names=[
+  '顺序播放',
+  '随机播放',
+  '列表循环'
+ ];
+
  document.getElementById('modeButton').textContent=names[mode];
 }
 
 audio.onended=()=>{
- if(mode===0 && current===songs.length-1)return;
- if(mode===2)play(current);
- else next();
+ if(mode===2){
+  play((current+1)%songs.length);
+ }else if(mode===1){
+  next();
+ }else if(current<songs.length-1){
+  next();
+ }
 };
 
 audio.onplay=updatePlaybackState;
@@ -304,7 +427,9 @@ audio.onpause=updatePlaybackState;
 
 function updatePlaybackState(){
  if(!('mediaSession' in navigator))return;
- navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+
+ navigator.mediaSession.playbackState=
+  audio.paused?'paused':'playing';
 }
 
 function updateMediaSession(){
@@ -312,11 +437,15 @@ function updateMediaSession(){
 
  try{
   navigator.mediaSession.metadata=new MediaMetadata({
-   title:songs[current]?.name||'本地音乐',
-   artist:'本地音乐播放器',
+   title:songs[current]?.name||'虎牛音乐',
+   artist:'虎牛音乐播放器',
    album:'我的音乐',
    artwork:[
-    {src:'icon.svg',sizes:'192x192',type:'image/svg+xml'}
+    {
+     src:new URL('./icon.png',location.href).href,
+     sizes:'512x512',
+     type:'image/png'
+    }
    ]
   });
  }catch(e){}
@@ -326,16 +455,21 @@ function updateMediaSession(){
   pause:()=>audio.pause(),
   previoustrack:()=>prev(),
   nexttrack:()=>next(),
-  seekbackward:()=>{audio.currentTime=Math.max(0,audio.currentTime-10)},
-  seekforward:()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10)},
+  seekbackward:()=>audio.currentTime=Math.max(0,audio.currentTime-10),
+  seekforward:()=>audio.currentTime=Math.min(
+   audio.duration||0,audio.currentTime+10
+  ),
   seekto:(details)=>{
-   if(details.seekTime!=null)audio.currentTime=details.seekTime;
+   if(details.seekTime!=null){
+    audio.currentTime=details.seekTime;
+   }
   }
  };
 
  for(const [name,handler] of Object.entries(actions)){
-  try{navigator.mediaSession.setActionHandler(name,handler)}
-  catch(e){}
+  try{
+   navigator.mediaSession.setActionHandler(name,handler);
+  }catch(e){}
  }
 
  updatePlaybackState();
@@ -359,24 +493,30 @@ lrcInput.onchange=async()=>{
 async function restore(){
  try{
   db=await openDB();
+
   const records=await loadFiles();
 
-  for(const r of records){
-   if(r.key.startsWith('audio:')){
+  for(const record of records){
+   if(record.key.startsWith('audio:')){
     songs.push({
-     key:r.key,
-     name:baseName(r.file.name),
-     file:r.file,
+     key:record.key,
+     name:baseName(record.file.name),
+     file:record.file,
      url:null,
      lrc:null
     });
    }
   }
 
-  for(const r of records){
-   if(r.key.startsWith('lrc:')){
-    const s=songs.find(x=>x.key===r.key.substring(4));
-    if(s&&r.file&&r.file.text)s.lrc=r.file.text;
+  for(const record of records){
+   if(record.key.startsWith('lrc:')){
+    const song=songs.find(
+     s=>s.key===record.key.substring(4)
+    );
+
+    if(song&&record.file&&record.file.text){
+     song.lrc=record.file.text;
+    }
    }
   }
 
@@ -391,7 +531,14 @@ async function restore(){
  }
 }
 
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ });
+}
+
 restore();
 </script>
+
 </body>
 </html>
